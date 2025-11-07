@@ -1,0 +1,37 @@
+cabal-version:      3.0
+name:               sorting-hat
+version:            0.1.0.0
+
+homepage:           https://github.com/Sup2point0/hASTkell
+license-file:       LICENSE
+author:             Sup#2.0
+build-type:         Simple
+
+library
+    exposed-modules:  Sorting
+    build-depends:    base ^>=4.18.3.0
+    hs-source-dirs:   source
+    default-language: GHC2021
+
+test-suite sorting-hat-test
+    default-language: GHC2021
+    other-modules:    Syntax
+    type:             exitcode-stdio-1.0
+    hs-source-dirs:   tests
+    main-is:          test.hs
+    build-depends:
+        base ^>=4.18.3.0,
+        sorting-hat,
+        tasty,
+        tasty-hunit >=0.9
+
+benchmark sorting-hat-bench
+    type:             exitcode-stdio-1.0
+    hs-source-dirs:   tests
+    main-is:          bench.hs
+    build-depends:
+        base ^>=4.18.3.0,
+        sorting-hat,
+        tasty,
+        tasty-bench,
+        deepseq
