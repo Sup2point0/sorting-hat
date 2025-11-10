@@ -2,7 +2,8 @@ module Sorting where
 
 import Data.Maybe
 
-import Debug.Trace
+
+type SortingAlgorithm = forall i. Ord i => [i] -> [i]
 
 
 insertion_sort :: forall i. Ord i => [i] -> [i]

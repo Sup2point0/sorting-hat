@@ -3,12 +3,12 @@ name:               sorting-hat
 version:            0.1.0.0
 
 homepage:           https://github.com/Sup2point0/hASTkell
-license-file:       LICENSE
+license-file:       ../LICENSE
 author:             Sup#2.0
 build-type:         Simple
 
 library
-    exposed-modules:  Sorting
+    exposed-modules:  Sorting, Heapsort
     build-depends:    base ^>=4.18.3.0
     hs-source-dirs:   source
     default-language: GHC2021
@@ -26,6 +26,7 @@ test-suite sorting-hat-test
         tasty-hunit >=0.9
 
 benchmark sorting-hat-bench
+    default-language: GHC2021
     type:             exitcode-stdio-1.0
     hs-source-dirs:   tests
     main-is:          bench.hs

@@ -1,3 +1,4 @@
+{-# LANGUAGE ImpredicativeTypes #-}
 import Test.Tasty.Bench
 import Control.DeepSeq
 
@@ -9,25 +10,57 @@ main = defaultMain benchmarks
 
 benchmarks :: [Benchmark]
 benchmarks =
-  [ bench_insertion
+  [ bgroup (_PREFIX_GROUP_ ++ "String")     $ bench_string algos strs
+  , bgroup (_PREFIX_GROUP_ ++ "Pre-sorted") $ bench_presorted algos [1..4]
   ]
 
-  
-bench_insertion :: Benchmark
-bench_insertion = bgroup "insertion-sort"
-  [ bench "insertion-1" $ nf insertion_sort [(1 :: Int)..(2^4)]
-  , bench "insertion-2" $ nf insertion_sort [(1 :: Int)..(2^5)]
-  , bench "insertion-3" $ nf insertion_sort [(1 :: Int)..(2^6)]
-  , bench "insertion-4" $ nf insertion_sort [(1 :: Int)..(2^7)]
-  , bench "insertion-5" $ nf insertion_sort [(1 :: Int)..(2^8)]
+
+_PREFIX_GROUP_ = "\n  ## "
+_PREFIX_TEST_ = "\n  >> "
+
+algos :: [(String, SortingAlgorithm)]
+algos =
+  [ ("insertion", insertion_sort)
+  , ("selection", selection_sort)
+  , ("merge",     merge_sort)
+  , ("bubble",    bubble_sort)
   ]
 
-  
-bench_selection :: Benchmark
-bench_selection = bgroup "selection-sort"
-  [ bench "selection-1" $ nf selection_sort [(1 :: Int)..(2^4)]
-  , bench "selection-2" $ nf selection_sort [(1 :: Int)..(2^5)]
-  , bench "selection-3" $ nf selection_sort [(1 :: Int)..(2^6)]
-  , bench "selection-4" $ nf selection_sort [(1 :: Int)..(2^7)]
-  , bench "selection-5" $ nf selection_sort [(1 :: Int)..(2^8)]
+strs :: [String]
+strs =
+  [ "pqoinehcoifwm"
+  , "quidnchoqewgfxphm29wziDHNPW"
+  , "096v1pekyhlkjapa-c-098-q1piwhe1ekjk1je12ug1dmn"
+  , "08a7sdbc19xdkjsfhkljsdf98syc98webyrhoxhbsodkhasofciyew0oirybqohaislkdnqjonhda"
   ]
+
+
+bench_string :: [(String, SortingAlgorithm)] -> [String] -> [Benchmark]
+bench_string algos strs
+    = map bench' strs
+  where
+    bench' :: String -> Benchmark
+    bench' str = bgroup name $ map setup algos
+      where
+        name :: String
+        name = _PREFIX_TEST_ ++ show (length str) ++ " chars"
+
+        setup :: (String, SortingAlgorithm) -> Benchmark
+        setup (name, algo) = bench name $ nf algo str
+
+
+bench_presorted :: [(String, SortingAlgorithm)] -> [Int] -> [Benchmark]
+bench_presorted algos ns
+    = map bench' ns
+  where
+    bench' :: Int -> Benchmark
+    bench' n = bgroup name $ map setup algos
+      where
+        n' :: Int
+        n' = n + 3
+
+        name :: String
+        name = _PREFIX_TEST_ ++ "2^" ++ show n'
+
+        setup :: (String, SortingAlgorithm) -> Benchmark
+        setup (name, algo) = bench name $ nf algo [(1 :: Int)..(2^n')]
